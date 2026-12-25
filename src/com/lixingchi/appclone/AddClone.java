@@ -400,7 +400,7 @@ final class AddClone {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
                 List<Apps.App> chosen = new ArrayList<>();
                 for (PickItem item : apps) if (selected.contains(item.app.pkg)) chosen.add(item.app);
-                if (chosen.isEmpty()) return;
+                if (chosen.isEmpty() && onPicked == null) return;
                 dialog.dismiss();
                 if (onPicked != null) onPicked.accept(chosen);
                 else if (destination == null) chooseProfiles(activity, chosen);
@@ -421,7 +421,7 @@ final class AddClone {
         toggleAll.setVisibility(shown.isEmpty() ? View.GONE : View.VISIBLE);
         Button positive = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
         if (positive != null) {
-            positive.setEnabled(!selected.isEmpty());
+            positive.setEnabled(onPicked != null || !selected.isEmpty());
             if (onPicked != null) {
                 positive.setText(activity.getString(R.string.done_count, selected.size()));
             } else if (destination == null) {
