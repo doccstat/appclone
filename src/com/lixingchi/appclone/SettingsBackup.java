@@ -240,14 +240,16 @@ final class SettingsBackup {
                 }
             }
         }
-        for (Map.Entry<String, String> entry : plan.profileAccounts.entrySet()) {
-            try {
-                long serial = Long.parseLong(entry.getKey());
-                if (serial > 0) {
-                    Settings.profileAccount(context, serial, entry.getValue());
-                    applied++;
-                }
-            } catch (NumberFormatException ignored) { }
+        if (plan.profiles.isEmpty()) {
+            for (Map.Entry<String, String> entry : plan.profileAccounts.entrySet()) {
+                try {
+                    long serial = Long.parseLong(entry.getKey());
+                    if (serial > 0) {
+                        Settings.profileAccount(context, serial, entry.getValue());
+                        applied++;
+                    }
+                } catch (NumberFormatException ignored) { }
+            }
         }
         if (applied == 0 && plan.profiles.isEmpty()) {
             throw new IllegalArgumentException("No valid App Clone settings or profiles found");
