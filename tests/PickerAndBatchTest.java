@@ -68,10 +68,10 @@ public final class PickerAndBatchTest {
                 View.MeasureSpec.makeMeasureSpec(Ui.dp(activity, 320), View.MeasureSpec.EXACTLY));
         list.layout(0, 0, list.getMeasuredWidth(), list.getMeasuredHeight());
 
-        // Default User filter shows 2 user apps
+        // Default User filter shows 2 user apps; onPicked callback allows confirming 0 starter apps
         assertEquals(2, list.getAdapter().getItemCount());
         Button positive = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
-        assertFalse(positive.isEnabled());
+        assertTrue(positive.isEnabled());
 
         // Select first user app
         list.getChildAt(0).performClick();
@@ -289,5 +289,18 @@ public final class PickerAndBatchTest {
         assertEquals("from-shizuku", r5.out);
         assertEquals(Shell.BACKEND_SHIZUKU_ROOT, Shell.activeBackend());
         assertFalse(Shell.isShizukuAdbMode());
+    }
+
+    @Test public void settingsBackupPreservesProfileNameSpacesAndProtectsExistingAccountLabels() throws Exception {
+        Application app = ApplicationProvider.getApplicationContext();
+        Settings.profileAccount(app, 77L, "Existing Account");
+        String json = "{\"version\":2,\"settings\":{\"home_mode\":\"tabs\"},"
+                + "\"profile_accounts\":{\"77\":\"Source Device Account\"},"
+                + "\"profiles\":[{\"name\":\" Work \",\"account\":\"Work Acct\",\"packages\":[\"com.chat\"]}]}";
+        SettingsBackup.BackupPlan plan = SettingsBackup.parse(json);
+        assertEquals(1, plan.profiles.size());
+        assertEquals(" Work ", plan.profiles.get(0).name);
+        SettingsBackup.applySettings(app, plan);
+        assertEquals("Existing Account", Settings.profileAccount(app, 77L));
     }
 }
