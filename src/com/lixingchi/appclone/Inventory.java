@@ -61,7 +61,9 @@ final class Inventory {
                 entry.icon = pm.getApplicationIcon(info);
                 return entry;
             } catch (PackageManager.NameNotFoundException error) {
-                throw new IllegalStateException("Cannot read metadata for " + pkg + "; refresh and retry.");
+                Entry fallback = new Entry(new Apps.App(pkg, pkg, ""), true);
+                fallback.icon = pm.getDefaultActivityIcon();
+                return fallback;
             }
         }));
     }

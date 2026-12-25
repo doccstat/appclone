@@ -3,4 +3,9 @@
     <item name="open_clone" type="id" />
     <item name="row_actions" type="id" />
     <item name="row_metadata" type="id" />
+    <item name="row_toggle" type="id" />
+    <item name="row_check" type="id" />
+    <item name="row_badge" type="id" />
+    <item name="picker_list" type="id" />
+    <item name="profiles_layout_bar" type="id" />
 </resources>

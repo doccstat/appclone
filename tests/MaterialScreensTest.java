@@ -79,14 +79,18 @@ public final class MaterialScreensTest {
         for (String qualifier : Arrays.asList("notnight", "night")) {
             org.robolectric.RuntimeEnvironment.setQualifiers(qualifier);
             ActivityController<SettingsActivity> activity = Robolectric.buildActivity(SettingsActivity.class).create();
-            assertTrue(text(activity.get().getWindow().getDecorView()).contains("Material You"));
-            com.google.android.material.materialswitch.MaterialSwitch prefix = find(activity.get().getWindow().getDecorView(),
-                    com.google.android.material.materialswitch.MaterialSwitch.class);
+            View decor = activity.get().getWindow().getDecorView();
+            assertTrue(text(decor).contains("Material You"));
+            assertTrue(text(decor).contains("Layout & display"));
+            assertTrue(text(decor).contains("Backup & restore"));
+            com.google.android.material.materialswitch.MaterialSwitch prefix = findSwitchByText(decor,
+                    activity.get().getString(R.string.prefix_app_names));
+            assertNotNull(prefix);
             prefix.setChecked(true);
-            android.widget.EditText format = find(activity.get().getWindow().getDecorView(), android.widget.EditText.class);
+            android.widget.EditText format = find(decor, android.widget.EditText.class);
             format.setText("  X{name}  "); format.setSelection(3);
-            com.google.android.material.chip.ChipGroup tokens = find(activity.get().getWindow().getDecorView(),
-                    com.google.android.material.chip.ChipGroup.class);
+            com.google.android.material.chip.ChipGroup tokens = findChipGroupWithFirstText(decor, "{id}");
+            assertNotNull(tokens);
             assertEquals(3, tokens.getChildCount());
             assertFalse(((com.google.android.material.chip.Chip) tokens.getChildAt(0)).isCheckable());
             tokens.getChildAt(0).performClick();
@@ -96,6 +100,39 @@ public final class MaterialScreensTest {
             for (int i = 0; i < tokens.getChildCount(); i++) assertFalse(tokens.getChildAt(i).isEnabled());
             activity.destroy();
         }
+    }
+
+    private static com.google.android.material.materialswitch.MaterialSwitch findSwitchByText(View root, String label) {
+        if (root instanceof com.google.android.material.materialswitch.MaterialSwitch) {
+            CharSequence t = ((com.google.android.material.materialswitch.MaterialSwitch) root).getText();
+            if (t != null && t.toString().equals(label)) return (com.google.android.material.materialswitch.MaterialSwitch) root;
+        }
+        if (root instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) root;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                com.google.android.material.materialswitch.MaterialSwitch found = findSwitchByText(g.getChildAt(i), label);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
+    private static com.google.android.material.chip.ChipGroup findChipGroupWithFirstText(View root, String firstText) {
+        if (root instanceof com.google.android.material.chip.ChipGroup) {
+            com.google.android.material.chip.ChipGroup cg = (com.google.android.material.chip.ChipGroup) root;
+            if (cg.getChildCount() > 0 && cg.getChildAt(0) instanceof com.google.android.material.chip.Chip) {
+                CharSequence t = ((com.google.android.material.chip.Chip) cg.getChildAt(0)).getText();
+                if (t != null && t.toString().equals(firstText)) return cg;
+            }
+        }
+        if (root instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) root;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                com.google.android.material.chip.ChipGroup found = findChipGroupWithFirstText(g.getChildAt(i), firstText);
+                if (found != null) return found;
+            }
+        }
+        return null;
     }
 
     @Test public void materialCreationAndProgressDialogsInflate() {

@@ -88,7 +88,11 @@ final class Apps {
     }
 
     static Shell.Result launch(int userId, long serial, App app) {
-        synchronized (Clones.class) { return launch(userId, serial, app, Shell::root); }
+        synchronized (Clones.class) {
+            Shell.Result result = launch(userId, serial, app, Shell::root);
+            if (result.ok()) CloneNetwork.ensureBypass(userId);
+            return result;
+        }
     }
 
     static Shell.Result launch(int userId, long serial, App app, Function<String, Shell.Result> run) {

@@ -63,7 +63,10 @@ public final class ProfileStart {
 
     public static void main(String[] args) {
         try {
-            if (android.os.Process.myUid() != 0) throw new IllegalStateException("Root is required.");
+            int uid = android.os.Process.myUid();
+            if (uid != 0 && uid != android.os.Process.SHELL_UID) {
+                throw new IllegalStateException("Root or Shizuku is required.");
+            }
             if (args.length != 1) throw new IllegalArgumentException("Expected one clone user ID.");
             int user = Integer.parseInt(args[0]);
             start(user, new AndroidDevice(), 20_000);
@@ -111,9 +114,16 @@ public final class ProfileStart {
         }
 
         @Override public boolean unlockCached(int user) throws Exception {
-            String api = "com.android.internal.widget.ILockSettings";
-            return (Boolean) Class.forName(api).getMethod("tryUnlockWithCachedUnifiedChallenge", int.class)
-                    .invoke(service("lock_settings", api), user);
+            try {
+                String api = "com.android.internal.widget.ILockSettings";
+                return (Boolean) Class.forName(api).getMethod("tryUnlockWithCachedUnifiedChallenge", int.class)
+                        .invoke(service("lock_settings", api), user);
+            } catch (java.lang.reflect.InvocationTargetException error) {
+                if (error.getCause() instanceof SecurityException) return false;
+                throw error;
+            } catch (SecurityException ignored) {
+                return false;
+            }
         }
     }
 }
