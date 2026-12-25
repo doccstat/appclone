@@ -147,7 +147,7 @@ final class SettingsBackup {
                 for (int i = 0; i < profilesArr.length(); i++) {
                     JSONObject item = profilesArr.optJSONObject(i);
                     if (item == null) continue;
-                    String name = item.optString("name", "").trim();
+                    String name = item.optString("name", "");
                     try { ProfileRename.validate(name); }
                     catch (IllegalArgumentException ignored) { continue; }
                     String account = item.optString("account", "").trim();
