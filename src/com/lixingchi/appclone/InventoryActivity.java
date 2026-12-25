@@ -61,8 +61,11 @@ abstract class InventoryActivity extends AppCompatActivity {
         });
     }
 
+    void onRefreshRequested() {}
+
     final void refresh() {
         Shell.resetProbe();
+        onRefreshRequested();
         if (ShizukuShell.needsPermission() && Shell.MODE_SHIZUKU.equals(Shell.mode())) {
             ShizukuShell.requestPermission();
             return;

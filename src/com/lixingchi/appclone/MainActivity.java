@@ -369,6 +369,13 @@ public final class MainActivity extends InventoryActivity {
         catSelectedChip.setText(getString(R.string.filter_selected_apps, selectedCatalogPkgs.size()));
     }
 
+    @Override void onRefreshRequested() {
+        AddClone.clearPreload();
+        installedApps = null;
+        catalogLoading = false;
+        ensureCatalogLoaded();
+    }
+
     private void ensureCatalogLoaded() {
         if (Settings.HOME_MODE_CLASSIC.equals(homeMode) || installedApps != null || catalogLoading) return;
         catalogLoading = true;
