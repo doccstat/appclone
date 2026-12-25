@@ -292,7 +292,7 @@ public final class PickerAndBatchTest {
     }
 
     @Test public void settingsBackupPreservesProfileNameSpacesAndProtectsExistingAccountLabels() throws Exception {
-        Application app = ApplicationProvider.getApplicationContext();
+        android.app.Application app = org.robolectric.RuntimeEnvironment.getApplication();
         Settings.profileAccount(app, 77L, "Existing Account");
         String json = "{\"version\":2,\"settings\":{\"home_mode\":\"tabs\"},"
                 + "\"profile_accounts\":{\"77\":\"Source Device Account\"},"
