@@ -36,10 +36,14 @@ android {
         versionCode appManifest.'@android:versionCode'.text().toInteger()
         versionName appManifest.'@android:versionName'.text()
     }
+    buildFeatures {
+        aidl true
+    }
     sourceSets {
         main {
             manifest.srcFile 'AndroidManifest.xml'
             java.srcDirs = ['src']
+            aidl.srcDirs = ['src']
             res.srcDirs = ['res']
             assets.srcDirs = ['assets']
         }
@@ -64,6 +68,8 @@ androidComponents {
 
 dependencies {
     implementation 'com.google.android.material:material:1.14.0'
+    implementation 'dev.rikka.shizuku:api:13.1.5'
+    implementation 'dev.rikka.shizuku:provider:13.1.5'
     compileOnly files(xposedApi)
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.robolectric:robolectric:4.17'

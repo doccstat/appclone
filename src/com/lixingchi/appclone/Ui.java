@@ -260,7 +260,9 @@ final class Ui {
                 new com.google.android.material.progressindicator.CircularProgressIndicator(context);
         spinner.setIndeterminate(true);
         body.addView(spinner);
-        body.addView(text(context, message, 16, R.color.ink, false), weightWithStart(context, 1, 16));
+        TextView label = text(context, message, 16, R.color.ink, false);
+        label.setId(android.R.id.message);
+        body.addView(label, weightWithStart(context, 1, 16));
         androidx.appcompat.app.AlertDialog dialog = new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
                 .setView(body).setCancelable(false).create();
         dialog.show();

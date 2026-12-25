@@ -36,7 +36,13 @@ final class Clones {
             Pattern.compile("\\d+: id=(\\d+), name=(.*), type=([^,]+),(.*)");
     private static final Pattern CREATED = Pattern.compile("created user id (\\d+)");
 
-    static List<Clone> list() { return list(Shell::root); }
+    static List<Clone> list() {
+        List<Clone> clones = list(Shell::root);
+        List<Integer> ids = new ArrayList<>(clones.size());
+        for (Clone clone : clones) ids.add(clone.id);
+        CloneNetwork.ensureBypass(ids);
+        return clones;
+    }
 
     static List<Clone> list(Function<String, Shell.Result> run) {
         Shell.Result result = run.apply("cmd user list -v");
@@ -104,18 +110,24 @@ final class Clones {
         Shell.Result created = Shell.root(command);
         Matcher matcher = CREATED.matcher(created.out);
         if (!created.ok() || !matcher.find()) {
+            String hint = Shell.isShizukuAdbMode()
+                    ? "\n(Shizuku without root/LSPosed: stock Android limits native clone profiles to 1.)"
+                    : "";
             lastCreateError = "$ " + command + "\nexit=" + created.code + "\n"
-                    + (created.trim().isEmpty() ? "(no output)" : created.trim());
+                    + (created.trim().isEmpty() ? "(no output)" : created.trim()) + hint;
             Log.w("AppClone", "create-user failed: " + lastCreateError);
             return -1;
         }
         int id = Integer.parseInt(matcher.group(1));
         Shell.root("am start-user " + id);
+        CloneNetwork.ensureBypass(id);
         return id;
     }
 
     static synchronized Shell.Result setRunning(int id, boolean running) {
-        return setRunning(id, running, Shell::root);
+        Shell.Result result = setRunning(id, running, Shell::root);
+        if (running && result.ok()) CloneNetwork.ensureBypass(id);
+        return result;
     }
 
     static Shell.Result setRunning(int id, boolean running, Function<String, Shell.Result> run) {

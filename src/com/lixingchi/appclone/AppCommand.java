@@ -94,7 +94,10 @@ public final class AppCommand {
 
     public static void main(String[] args) {
         try {
-            if (android.os.Process.myUid() != 0) throw new IllegalStateException("Root is required.");
+            int uid = android.os.Process.myUid();
+            if (uid != 0 && uid != android.os.Process.SHELL_UID) {
+                throw new IllegalStateException("Root or Shizuku is required.");
+            }
             if (args.length < 4) throw new IllegalArgumentException("Expected action, user, serial and package.");
             int user = Integer.parseInt(args[1]);
             long serial = Long.parseLong(args[2]);
