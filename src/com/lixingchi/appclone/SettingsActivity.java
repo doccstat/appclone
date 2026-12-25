@@ -554,6 +554,9 @@ public final class SettingsActivity extends AppCompatActivity {
                                 if (!isFinishing() && !isDestroyed()) {
                                     String msg = getString(R.string.import_profiles_done,
                                             res.profilesCreated, res.profilesReused, res.appsInstalled, res.appsSkippedMissing);
+                                    if (res.errors > 0) {
+                                        msg = msg + "\n\n" + getString(R.string.import_profiles_errors, res.errors);
+                                    }
                                     new MaterialAlertDialogBuilder(this)
                                             .setTitle(R.string.import_backup_complete)
                                             .setMessage(msg)

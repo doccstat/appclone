@@ -362,6 +362,7 @@
     <string name="importing_profile_progress">Importing profile %1$d/%2$d: %3$s…</string>
     <string name="import_backup_complete">Backup imported</string>
     <string name="import_profiles_done">Created %1$d profiles, reused %2$d, installed %3$d apps, skipped %4$d not on this phone.</string>
+    <string name="import_profiles_errors">%1$d profile or app operations failed.</string>
     <string name="settings_section_layout">Layout &amp; display</string>
     <string name="settings_section_picker">App picker</string>
     <string name="settings_section_profiles">Profiles &amp; safety</string>
