@@ -428,10 +428,7 @@ public final class SettingsActivity extends AppCompatActivity {
             AlertDialog progress = Ui.progress(this, getString(R.string.exporting_backup));
             new Thread(() -> {
                 try {
-                    Inventory inv = CloneApplication.inventory(this).peek();
-                    if (inv == null) {
-                        try { inv = CloneApplication.inventory(this).read(false).join(); } catch (RuntimeException ignored) { }
-                    }
+                    Inventory inv = CloneApplication.inventory(this).read(true).join();
                     String json = SettingsBackup.exportJson(this, inv);
                     try (OutputStream out = getContentResolver().openOutputStream(uri)) {
                         if (out == null) throw new IllegalStateException("No output stream");
