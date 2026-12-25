@@ -478,9 +478,15 @@ public final class SettingsActivity extends AppCompatActivity {
                         if (progress.isShowing()) progress.dismiss();
                         if (isFinishing() || isDestroyed()) return;
                         if (plan.profiles.isEmpty()) {
-                            int count = SettingsBackup.applySettings(this, plan);
-                            syncAllControls();
-                            Toast.makeText(this, getString(R.string.settings_imported, count), Toast.LENGTH_LONG).show();
+                            try {
+                                int count = SettingsBackup.applySettings(this, plan);
+                                syncAllControls();
+                                Toast.makeText(this, getString(R.string.settings_imported, count), Toast.LENGTH_LONG).show();
+                            } catch (Exception error) {
+                                new MaterialAlertDialogBuilder(this).setTitle(R.string.import_settings_failed)
+                                        .setMessage(getString(R.string.error_details, error.getMessage() != null ? error.getMessage() : error.toString()))
+                                        .setPositiveButton(R.string.close, null).show();
+                            }
                         } else {
                             confirmBackupImport(plan);
                         }
