@@ -24,6 +24,7 @@ final class CloneNetwork {
     static final String ADGUARD_DOT_HOST = "dns.adguard-dns.com";
     static final String DEFAULT_DOT_HOST = "one.one.one.one";
     static final String MANAGED_DNS_KEY = "appclone_managed_private_dns";
+    private static final Object DNS_LOCK = new Object();
     private static volatile boolean autoPrivateDns;
 
     static void setAutoPrivateDns(boolean enabled) {
@@ -89,11 +90,14 @@ final class CloneNetwork {
     }
 
     static void applyPrivateDnsAsync(boolean enable) {
+        autoPrivateDns = enable;
         new Thread(() -> {
-            try {
-                Shell.root(privateDnsCommand(enable));
-            } catch (RuntimeException error) {
-                Log.w("AppClone", "Could not update Private DNS setting", error);
+            synchronized (DNS_LOCK) {
+                try {
+                    Shell.root(privateDnsCommand(autoPrivateDns));
+                } catch (RuntimeException error) {
+                    Log.w("AppClone", "Could not update Private DNS setting", error);
+                }
             }
         }, "clone-private-dns").start();
     }
@@ -104,12 +108,14 @@ final class CloneNetwork {
     }
 
     static void ensureBypass(Collection<Integer> userIds) {
-        String command = bypassCommand(userIds);
-        if (command.isEmpty()) return;
-        try {
-            Shell.root(command);
-        } catch (RuntimeException error) {
-            Log.w("AppClone", "Could not apply clone proxy bypass", error);
+        synchronized (DNS_LOCK) {
+            String command = bypassCommand(userIds, autoPrivateDns);
+            if (command.isEmpty()) return;
+            try {
+                Shell.root(command);
+            } catch (RuntimeException error) {
+                Log.w("AppClone", "Could not apply clone proxy bypass", error);
+            }
         }
     }
 
