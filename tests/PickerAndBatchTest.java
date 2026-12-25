@@ -247,19 +247,21 @@ public final class PickerAndBatchTest {
         assertTrue(cmd.contains("nat filter mangle"));
         assertTrue(cmd.contains("ADGUARD_OUTPUT"));
         assertTrue(cmd.contains("1200000-1299999 1300000-1399999 1400000-1499999"));
-        assertFalse(cmd.contains("private_dns_mode"));
+        assertFalse(cmd.contains("private_dns_mode hostname"));
+        assertTrue(cmd.contains(CloneNetwork.MANAGED_DNS_KEY));
         assertFalse(cmd.contains("0-99999"));
 
         String dotCmd = CloneNetwork.bypassCommand(Arrays.asList(12), true);
-        assertTrue(dotCmd.contains("private_dns_mode"));
+        assertTrue(dotCmd.contains("private_dns_mode hostname"));
         assertTrue(dotCmd.contains(CloneNetwork.ADGUARD_DOT_HOST));
         assertTrue(dotCmd.contains(CloneNetwork.DEFAULT_DOT_HOST));
         assertTrue(dotCmd.contains("\"opportunistic\""));
+        assertTrue(dotCmd.contains("settings put global " + CloneNetwork.MANAGED_DNS_KEY));
 
         String restoreCmd = CloneNetwork.privateDnsCommand(false);
         assertTrue(restoreCmd.contains("private_dns_mode opportunistic"));
-        assertTrue(restoreCmd.contains(CloneNetwork.ADGUARD_DOT_HOST));
-        assertTrue(restoreCmd.contains(CloneNetwork.DEFAULT_DOT_HOST));
+        assertTrue(restoreCmd.contains("settings get global " + CloneNetwork.MANAGED_DNS_KEY));
+        assertTrue(restoreCmd.contains("settings delete global " + CloneNetwork.MANAGED_DNS_KEY));
     }
 
     @Test public void shellDispatchSupportsAutoRootAndShizukuFallback() {

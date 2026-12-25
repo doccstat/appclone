@@ -23,6 +23,7 @@ final class CloneNetwork {
     private static final int PER_USER_RANGE = 100_000;
     static final String ADGUARD_DOT_HOST = "dns.adguard-dns.com";
     static final String DEFAULT_DOT_HOST = "one.one.one.one";
+    static final String MANAGED_DNS_KEY = "appclone_managed_private_dns";
     private static volatile boolean autoPrivateDns;
 
     static void setAutoPrivateDns(boolean enabled) {
@@ -45,15 +46,19 @@ final class CloneNetwork {
                     + "if [ -z \"$mode\" ] || [ \"$mode\" = \"null\" ] || [ \"$mode\" = \"opportunistic\" ]; then "
                     + "spec=" + DEFAULT_DOT_HOST + "; "
                     + "iptables -t nat -L ADGUARD_OUTPUT >/dev/null 2>&1 && spec=" + ADGUARD_DOT_HOST + "; "
-                    + "settings put global private_dns_specifier \"$spec\" 2>/dev/null; "
-                    + "settings put global private_dns_mode hostname 2>/dev/null; "
+                    + "settings put global private_dns_specifier \"$spec\" 2>/dev/null "
+                    + "&& settings put global private_dns_mode hostname 2>/dev/null "
+                    + "&& settings put global " + MANAGED_DNS_KEY + " \"$spec\" 2>/dev/null; "
                     + "fi; true";
         }
-        return "mode=$(settings get global private_dns_mode 2>/dev/null); "
+        return "managed=$(settings get global " + MANAGED_DNS_KEY + " 2>/dev/null); "
+                + "if [ -n \"$managed\" ] && [ \"$managed\" != \"null\" ]; then "
+                + "mode=$(settings get global private_dns_mode 2>/dev/null); "
                 + "spec=$(settings get global private_dns_specifier 2>/dev/null); "
-                + "if [ \"$mode\" = \"hostname\" ] && { [ \"$spec\" = \"" + ADGUARD_DOT_HOST
-                + "\" ] || [ \"$spec\" = \"" + DEFAULT_DOT_HOST + "\" ]; }; then "
-                + "settings put global private_dns_mode opportunistic 2>/dev/null; "
+                + "if [ \"$mode\" = \"hostname\" ] && [ \"$spec\" = \"$managed\" ]; then "
+                + "settings put global private_dns_mode opportunistic 2>/dev/null "
+                + "&& settings delete global " + MANAGED_DNS_KEY + " 2>/dev/null; "
+                + "else settings delete global " + MANAGED_DNS_KEY + " 2>/dev/null; fi; "
                 + "fi; true";
     }
 
@@ -80,7 +85,7 @@ final class CloneNetwork {
                 + "$cmd -t $tbl -C ADGUARD_OUTPUT -m owner --uid-owner $r -j RETURN 2>/dev/null "
                 + "|| $cmd -t $tbl -I ADGUARD_OUTPUT 1 -m owner --uid-owner $r -j RETURN 2>/dev/null; "
                 + "done; done; done";
-        return includePrivateDns ? iptables + "; " + privateDnsCommand(true) : iptables + "; true";
+        return iptables + "; " + privateDnsCommand(includePrivateDns);
     }
 
     static void applyPrivateDnsAsync(boolean enable) {

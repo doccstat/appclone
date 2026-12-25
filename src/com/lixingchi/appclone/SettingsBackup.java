@@ -232,7 +232,9 @@ final class SettingsBackup {
                 applied++;
             }
             if (settings.has("clone_private_dns")) {
-                Settings.clonePrivateDns(context, settings.optBoolean("clone_private_dns", false));
+                boolean enabled = settings.optBoolean("clone_private_dns", false);
+                Settings.clonePrivateDns(context, enabled);
+                CloneNetwork.applyPrivateDnsAsync(enabled);
                 applied++;
             }
             if (settings.has("after_reboot")) {
