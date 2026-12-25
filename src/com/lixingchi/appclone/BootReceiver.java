@@ -16,6 +16,7 @@ public final class BootReceiver extends BroadcastReceiver {
 
     @Override public void onReceive(Context context, Intent intent) {
         if (!Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction()) || Process.myUid() / 100000 != 0) return;
+        NetworkBypassJob.schedule(context, 15_000);
         BootPolicy policy = BootPolicy.get(context);
         String mode = policy.mode();
         long run = -1;

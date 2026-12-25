@@ -11,11 +11,21 @@ It doesn't modify the original APKs.
 ## Requirements
 
 - Android 13+ with native AOSP clone-profile support
-- Root access
-- LSPosed or a compatible framework supporting legacy Xposed API 82
+- **Root access** (full features + multi-profile support via LSPosed) **or Shizuku** (no-root ADB mode; stock Android limits native clone profiles to 1 without LSPosed)
+- LSPosed or a compatible framework supporting legacy Xposed API 82 (required to lift the 1-clone-profile limit)
 
 The clone engine has been tested on Pixel / Android 17. Other Android versions
 and firmware remain unverified; not every app supports cloning.
+
+## Highlights & added features
+
+- **Multi-select app picker & catalog:** App icons across user/system/all/selected filters, sorting (`A–Z`, `Recently installed`, `Selected first`), category filters, and multi-select cloning across tabs with a pre-clone confirmation dialog.
+- **Three home layouts + live previews:** Switch between **Unified** (cloned + installed apps together), **3 tabs** (`Cloned` · `All apps` · `Profiles`), and **Classic** (popup picker), plus **Flat** or **By app** collapsible profile layouts — all previewed live in **First-time setup** and **Settings**.
+- **Faster profile creation & batch management:** Create multiple profiles in one batch with quantity presets (`1 / 2 / 3 / 5`), `App (Profile)` naming, **Customize each app separately** per-app cards, live install progress, **Duplicate app set**, inline enable/disable & Start/Stop switches with Undo, long-press batch actions, and searchable per-profile account labels.
+- **Organized Settings & Backup/Restore:** Six grouped Material You cards with 1-tap inline chips, sequential batch shortcut pinning (prevents Launcher3 `AddItemActivity` crashes), and JSON export/import for settings, account labels, and profile blueprints.
+- **Shizuku (no-root) & Root access modes:** Automatic Root → Shizuku fallback plus manual `Auto / Root / Shizuku` switching and 1-tap **Grant Shizuku** permission handling.
+- **Zero-config AdGuard & Android 17 DNS compatibility:** Automatically adds clone UID-range `RETURN` bypass rules to `ADGUARD_OUTPUT` (and reapplies them across network switches and reboots) and enables DNS-over-TLS (`dns.adguard-dns.com` when AdGuard is active, or `one.one.one.one` otherwise) when Private DNS is on its default setting so clone profiles stay online.
+- **Adaptive & Material You themed icon:** Centered Android adaptive launcher icon with monochrome layer support.
 
 ## Get started
 

@@ -41,14 +41,21 @@ public final class ProfileRename {
 
     public static void main(String[] args) {
         try {
-            if (android.os.Process.myUid() != 0) throw new IllegalStateException("Root is required.");
+            int uid = android.os.Process.myUid();
+            if (uid != 0 && uid != android.os.Process.SHELL_UID) {
+                throw new IllegalStateException("Root or Shizuku is required.");
+            }
             if (args.length != 3) throw new IllegalArgumentException("Expected user, serial and name.");
             rename(Integer.parseInt(args[0]), Long.parseLong(args[1]), args[2], new AndroidDevice());
             System.out.println("Profile renamed.");
         } catch (Exception error) {
             Throwable cause = error;
             while (cause.getCause() != null) cause = cause.getCause();
-            System.err.println("Could not rename profile: " + cause);
+            if (cause instanceof SecurityException && android.os.Process.myUid() == android.os.Process.SHELL_UID) {
+                System.err.println("Profile renaming requires root on this ROM.");
+            } else {
+                System.err.println("Could not rename profile: " + cause);
+            }
             System.exit(1);
         }
     }

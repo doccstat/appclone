@@ -6,8 +6,16 @@ import java.io.InputStreamReader;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 
-/** Runs a command as root. Call off the main thread only. */
+/** Runs a privileged command via Root ({@code su}) or Shizuku. Call off the main thread only. */
 final class Shell {
+    static final String MODE_AUTO = "auto";
+    static final String MODE_ROOT = "root";
+    static final String MODE_SHIZUKU = "shizuku";
+
+    static final String BACKEND_ROOT = "root";
+    static final String BACKEND_SHIZUKU_ROOT = "shizuku_root";
+    static final String BACKEND_SHIZUKU_ADB = "shizuku_adb";
+
     static final class Result {
         final int code;
         final String out;
@@ -27,8 +35,90 @@ final class Shell {
     }
 
     private static final long TIMEOUT_SECONDS = 30;
+    private static volatile String mode = MODE_AUTO;
+    private static volatile Boolean rootAvailable;
+    private static volatile String activeBackend = "";
+
+    static void setMode(String nextMode) {
+        if (MODE_ROOT.equals(nextMode) || MODE_SHIZUKU.equals(nextMode)) {
+            mode = nextMode;
+        } else {
+            mode = MODE_AUTO;
+        }
+        resetProbe();
+    }
+
+    static String mode() {
+        return mode;
+    }
+
+    static void resetProbe() {
+        rootAvailable = null;
+    }
+
+    static String activeBackend() {
+        return activeBackend;
+    }
+
+    static boolean isShizukuAdbMode() {
+        return BACKEND_SHIZUKU_ADB.equals(activeBackend);
+    }
 
     static Result root(String command) {
+        return dispatch(command, mode, Shell::probeRoot, Shell::runSu,
+                cmd -> ShizukuShell.run(cmd, TIMEOUT_SECONDS, TimeUnit.SECONDS),
+                ShizukuShell::isAvailable, ShizukuShell::hasPermission, ShizukuShell::serverUid);
+    }
+
+    interface IntSupplier { int get(); }
+    interface BoolSupplier { boolean get(); }
+    interface Runner { Result run(String command); }
+
+    static Result dispatch(String command, String selectedMode,
+            BoolSupplier rootProbe, Runner suRunner, Runner shizukuRunner,
+            BoolSupplier shizukuAvailable, BoolSupplier shizukuGranted, IntSupplier shizukuUid) {
+        if (MODE_SHIZUKU.equals(selectedMode)) {
+            Result res = shizukuRunner.run(command);
+            if (shizukuGranted.get()) {
+                activeBackend = shizukuUid.get() == 0 ? BACKEND_SHIZUKU_ROOT : BACKEND_SHIZUKU_ADB;
+            }
+            return res;
+        }
+        if (MODE_ROOT.equals(selectedMode)) {
+            activeBackend = BACKEND_ROOT;
+            return suRunner.run(command);
+        }
+        // MODE_AUTO: prefer Root (su) when working; otherwise fall back to Shizuku without replaying commands.
+        if (rootProbe.get()) {
+            activeBackend = BACKEND_ROOT;
+            return suRunner.run(command);
+        }
+        if (shizukuGranted.get()) {
+            activeBackend = shizukuUid.get() == 0 ? BACKEND_SHIZUKU_ROOT : BACKEND_SHIZUKU_ADB;
+            return shizukuRunner.run(command);
+        }
+        if (shizukuAvailable.get()) {
+            activeBackend = "";
+            return new Result(-1,
+                    "Shizuku is running but needs permission. Tap Grant Shizuku, then tap Retry.");
+        }
+        activeBackend = "";
+        return new Result(-1,
+                "Root or Shizuku is required. Grant root access in your root manager or start Shizuku "
+                        + "(Wireless Debugging), then tap Retry.");
+    }
+
+    private static synchronized boolean probeRoot() {
+        Boolean cached = rootAvailable;
+        if (cached != null) return cached;
+        Result check = run(new ProcessBuilder("su", "-c", "id -u"),
+                new ProcessBuilder("/system/bin/su", "-c", "id -u"), 5, TimeUnit.SECONDS);
+        boolean ok = check.ok() && "0".equals(check.trim());
+        rootAvailable = ok;
+        return ok;
+    }
+
+    private static Result runSu(String command) {
         return run(new ProcessBuilder("su", "-c", command),
                 new ProcessBuilder("/system/bin/su", "-c", command), TIMEOUT_SECONDS, TimeUnit.SECONDS);
     }
