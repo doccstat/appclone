@@ -25,6 +25,7 @@ public final class CloneApplication extends Application {
         ProfileStart.apkPath = getApplicationInfo().sourceDir;
         ShizukuShell.init(this);
         Shell.setMode(Settings.privilegeMode(this));
+        CloneNetwork.setAutoPrivateDns(Settings.clonePrivateDns(this));
         DynamicColors.applyToActivitiesIfAvailable(this);
         if (Settings.preloadPickerApps(this)) AddClone.preloadAsync(this);
         registerNetworkBypassWatcher();

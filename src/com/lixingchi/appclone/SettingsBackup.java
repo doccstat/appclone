@@ -77,6 +77,7 @@ final class SettingsBackup {
             settings.put("format", Settings.format(context));
             settings.put("auto_pin", Settings.autoPin(context));
             settings.put("confirm_toggles", Settings.confirmToggles(context));
+            settings.put("clone_private_dns", Settings.clonePrivateDns(context));
             settings.put("after_reboot", BootPolicy.get(context).mode());
 
             JSONObject accounts = new JSONObject();
@@ -228,6 +229,10 @@ final class SettingsBackup {
             }
             if (settings.has("confirm_toggles")) {
                 Settings.confirmToggles(context, settings.optBoolean("confirm_toggles", false));
+                applied++;
+            }
+            if (settings.has("clone_private_dns")) {
+                Settings.clonePrivateDns(context, settings.optBoolean("clone_private_dns", false));
                 applied++;
             }
             if (settings.has("after_reboot")) {

@@ -239,6 +239,7 @@ public final class PickerAndBatchTest {
     }
 
     @Test public void cloneNetworkBypassCommandCoversCloneUidRangesOnly() {
+        CloneNetwork.setAutoPrivateDns(false);
         assertEquals("", CloneNetwork.bypassCommand(Collections.emptyList()));
         assertEquals("", CloneNetwork.bypassCommand(Arrays.asList(0, -1)));
         String cmd = CloneNetwork.bypassCommand(Arrays.asList(14, 12, 13, 12, 0));
@@ -246,11 +247,19 @@ public final class PickerAndBatchTest {
         assertTrue(cmd.contains("nat filter mangle"));
         assertTrue(cmd.contains("ADGUARD_OUTPUT"));
         assertTrue(cmd.contains("1200000-1299999 1300000-1399999 1400000-1499999"));
-        assertTrue(cmd.contains("private_dns_mode"));
-        assertTrue(cmd.contains(CloneNetwork.ADGUARD_DOT_HOST));
-        assertTrue(cmd.contains(CloneNetwork.DEFAULT_DOT_HOST));
-        assertTrue(cmd.contains("\"opportunistic\""));
+        assertFalse(cmd.contains("private_dns_mode"));
         assertFalse(cmd.contains("0-99999"));
+
+        String dotCmd = CloneNetwork.bypassCommand(Arrays.asList(12), true);
+        assertTrue(dotCmd.contains("private_dns_mode"));
+        assertTrue(dotCmd.contains(CloneNetwork.ADGUARD_DOT_HOST));
+        assertTrue(dotCmd.contains(CloneNetwork.DEFAULT_DOT_HOST));
+        assertTrue(dotCmd.contains("\"opportunistic\""));
+
+        String restoreCmd = CloneNetwork.privateDnsCommand(false);
+        assertTrue(restoreCmd.contains("private_dns_mode opportunistic"));
+        assertTrue(restoreCmd.contains(CloneNetwork.ADGUARD_DOT_HOST));
+        assertTrue(restoreCmd.contains(CloneNetwork.DEFAULT_DOT_HOST));
     }
 
     @Test public void shellDispatchSupportsAutoRootAndShizukuFallback() {

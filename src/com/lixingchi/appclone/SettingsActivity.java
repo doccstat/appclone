@@ -38,7 +38,7 @@ public final class SettingsActivity extends AppCompatActivity {
     private static final int REQUEST_EXPORT_SETTINGS = 101;
     private static final int REQUEST_IMPORT_SETTINGS = 102;
 
-    private MaterialSwitch prefix, autoPinSwitch, confirmTogglesSwitch, preloadAppsSwitch;
+    private MaterialSwitch prefix, autoPinSwitch, confirmTogglesSwitch, preloadAppsSwitch, clonePrivateDnsSwitch;
     private EditText format;
     private TextView preview, languageSummary, bootSummary, defaultProfileSummary, privilegeStatus;
     private LinearLayout formatFields, homePreviewBox, profilesPreviewBox;
@@ -136,6 +136,9 @@ public final class SettingsActivity extends AppCompatActivity {
         profilesCard.addView(Ui.divider(this));
         confirmTogglesSwitch = toggle(profilesCard, R.string.confirm_toggles, R.string.confirm_toggles_help,
                 Settings.confirmToggles(this));
+        profilesCard.addView(Ui.divider(this));
+        clonePrivateDnsSwitch = toggle(profilesCard, R.string.clone_private_dns, R.string.clone_private_dns_help,
+                Settings.clonePrivateDns(this));
 
         // 4. Shortcut labels
         LinearLayout shortcutsCard = sectionCard(root, R.string.shortcut_labels, true);
@@ -299,6 +302,11 @@ public final class SettingsActivity extends AppCompatActivity {
         });
         confirmTogglesSwitch.setOnCheckedChangeListener((button, checked) -> {
             if (!syncing) Settings.confirmToggles(this, checked);
+        });
+        clonePrivateDnsSwitch.setOnCheckedChangeListener((button, checked) -> {
+            if (syncing) return;
+            Settings.clonePrivateDns(this, checked);
+            CloneNetwork.applyPrivateDnsAsync(checked);
         });
         preloadAppsSwitch.setOnCheckedChangeListener((button, checked) -> {
             if (syncing) return;
@@ -610,6 +618,7 @@ public final class SettingsActivity extends AppCompatActivity {
             }
             autoPinSwitch.setChecked(Settings.autoPin(this));
             confirmTogglesSwitch.setChecked(Settings.confirmToggles(this));
+            clonePrivateDnsSwitch.setChecked(Settings.clonePrivateDns(this));
             preloadAppsSwitch.setChecked(Settings.preloadPickerApps(this));
             updateEnabled();
         } finally {

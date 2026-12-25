@@ -346,4 +346,6 @@
     <string name="privilege_status_shizuku_not_running">Shizuku not detected — start Shizuku (Wireless Debugging) or use Root</string>
     <string name="privilege_status_auto_ready">Auto prefers Root and falls back to Shizuku on unrooted phones</string>
     <string name="shizuku_clone_limit_note">Shizuku mode (no root): stock Android limits native clone profiles to 1 without LSPosed.</string>
+    <string name="clone_private_dns">分身私人 DNS 相容開關</string>
+    <string name="clone_private_dns_help">將自動私人 DNS 切換為 DNS-over-TLS（dns.adguard-dns.com / one.one.one.one），以修正 Android 17+ 分身 DNS 錯誤。在強制入口網站或受限網路中請關閉。</string>
 </resources>

@@ -355,4 +355,6 @@
     <string name="privilege_status_shizuku_not_running">Shizuku not detected — start Shizuku (Wireless Debugging) or use Root</string>
     <string name="privilege_status_auto_ready">Auto prefers Root and falls back to Shizuku on unrooted phones</string>
     <string name="shizuku_clone_limit_note">Shizuku mode (no root): stock Android limits native clone profiles to 1 without LSPosed.</string>
+    <string name="clone_private_dns">Klon Özel DNS geçici çözümü</string>
+    <string name="clone_private_dns_help">Android 17+ klon DNS hataları için Otomatik Özel DNS\'yi DNS-over-TLS\'ye (dns.adguard-dns.com / one.one.one.one) geçirir. Giriş portalı veya kısıtlı ağlarda kapatın.</string>
 </resources>

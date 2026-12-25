@@ -19,6 +19,7 @@ final class Settings {
     private static final String SHORTCUT_TIP_SHOWN = "shortcut_tip_shown";
     private static final String HOME_MODE = "home_app_list_mode";
     private static final String PRIVILEGE_MODE = "privilege_mode";
+    private static final String CLONE_PRIVATE_DNS = "clone_private_dns";
     private static final String PROFILE_ACCOUNT_PREFIX = "profile_account:";
     static final String HOME_MODE_UNIFIED = "unified";
     static final String HOME_MODE_TABS = "tabs";
@@ -124,6 +125,15 @@ final class Settings {
     static void privilegeMode(Context context, String value) {
         get(context).edit().putString(PRIVILEGE_MODE, value).apply();
         Shell.setMode(value);
+    }
+
+    static boolean clonePrivateDns(Context context) {
+        return get(context).getBoolean(CLONE_PRIVATE_DNS, false);
+    }
+
+    static void clonePrivateDns(Context context, boolean value) {
+        get(context).edit().putBoolean(CLONE_PRIVATE_DNS, value).apply();
+        CloneNetwork.setAutoPrivateDns(value);
     }
 
     static String profileAccount(Context context, long serial) {
