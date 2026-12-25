@@ -267,9 +267,9 @@ final class SettingsBackup {
         RestoreResult result = new RestoreResult();
         if (blueprints == null || blueprints.isEmpty()) return result;
 
-        Map<String, Clones.Clone> existingByName = new HashMap<>();
+        Map<String, java.util.ArrayDeque<Clones.Clone>> existingByName = new HashMap<>();
         for (Clones.Clone clone : Clones.list()) {
-            if (!existingByName.containsKey(clone.name)) existingByName.put(clone.name, clone);
+            existingByName.computeIfAbsent(clone.name, k -> new java.util.ArrayDeque<>()).addLast(clone);
         }
 
         PackageManager pm = context.getPackageManager();
@@ -279,7 +279,8 @@ final class SettingsBackup {
                 onProgress.accept(context.getString(R.string.importing_profile_progress, i + 1, blueprints.size(), bp.name));
             }
             int userId;
-            Clones.Clone existing = existingByName.get(bp.name);
+            java.util.ArrayDeque<Clones.Clone> queue = existingByName.get(bp.name);
+            Clones.Clone existing = queue == null ? null : queue.pollFirst();
             if (existing != null) {
                 userId = existing.id;
                 result.profilesReused++;
