@@ -456,26 +456,49 @@ public final class SettingsActivity extends AppCompatActivity {
                 }
             }, "backup-export").start();
         } else if (requestCode == REQUEST_IMPORT_SETTINGS) {
-            try (InputStream in = getContentResolver().openInputStream(uri)) {
-                if (in == null) throw new IllegalStateException("No input stream");
-                StringBuilder sb = new StringBuilder();
-                try (BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
-                    String line;
-                    while ((line = reader.readLine()) != null) sb.append(line).append('\n');
+            AlertDialog progress = Ui.progress(this, getString(R.string.importing_profiles));
+            new Thread(() -> {
+                try {
+                    String raw;
+                    try (InputStream in = getContentResolver().openInputStream(uri)) {
+                        if (in == null) throw new IllegalStateException("No input stream");
+                        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+                        byte[] buf = new byte[8192];
+                        int maxBytes = 1024 * 1024;
+                        int total = 0;
+                        int n;
+                        while ((n = in.read(buf)) != -1) {
+                            total += n;
+                            if (total > maxBytes) {
+                                throw new IllegalArgumentException("Backup file exceeds 1 MB limit");
+                            }
+                            out.write(buf, 0, n);
+                        }
+                        raw = new String(out.toByteArray(), StandardCharsets.UTF_8);
+                    }
+                    SettingsBackup.BackupPlan plan = SettingsBackup.parse(raw);
+                    runOnUiThread(() -> {
+                        if (progress.isShowing()) progress.dismiss();
+                        if (isFinishing() || isDestroyed()) return;
+                        if (plan.profiles.isEmpty()) {
+                            int count = SettingsBackup.applySettings(this, plan);
+                            syncAllControls();
+                            Toast.makeText(this, getString(R.string.settings_imported, count), Toast.LENGTH_LONG).show();
+                        } else {
+                            confirmBackupImport(plan);
+                        }
+                    });
+                } catch (Exception error) {
+                    runOnUiThread(() -> {
+                        if (progress.isShowing()) progress.dismiss();
+                        if (!isFinishing() && !isDestroyed()) {
+                            new MaterialAlertDialogBuilder(this).setTitle(R.string.import_settings_failed)
+                                    .setMessage(getString(R.string.error_details, error.getMessage() != null ? error.getMessage() : error.toString()))
+                                    .setPositiveButton(R.string.close, null).show();
+                        }
+                    });
                 }
-                SettingsBackup.BackupPlan plan = SettingsBackup.parse(sb.toString());
-                if (plan.profiles.isEmpty()) {
-                    int count = SettingsBackup.applySettings(this, plan);
-                    syncAllControls();
-                    Toast.makeText(this, getString(R.string.settings_imported, count), Toast.LENGTH_LONG).show();
-                } else {
-                    confirmBackupImport(plan);
-                }
-            } catch (Exception error) {
-                new MaterialAlertDialogBuilder(this).setTitle(R.string.import_settings_failed)
-                        .setMessage(getString(R.string.error_details, error.getMessage() != null ? error.getMessage() : error.toString()))
-                        .setPositiveButton(R.string.close, null).show();
-            }
+            }, "backup-read").start();
         }
     }
 
